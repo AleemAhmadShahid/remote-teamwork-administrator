@@ -2,9 +2,9 @@
 
 A platform for running a remote company in one place: people, attendance, payroll, projects, meetings, hiring and time tracking.
 
-The first version was my final year project at the University of Central Punjab, where I was Team Lead. In 2026 I rebuilt it with a new back end: 11 NestJS microservices behind an API gateway.
+I built it in 2026 as 12 NestJS microservices with 200+ REST endpoints behind an API gateway. It includes face recognition check-in and AI meeting minutes.
 
-> **Where is the code?** The code of the rebuild is private. This page explains how it works. The front end of the original version is public in [RTA](https://github.com/AleemAhmadShahid/RTA).
+> **Where is the code?** The code is private. This page explains how it works.
 
 ## Screenshots
 
@@ -28,10 +28,10 @@ The company and all the people in these pictures are invented sample data.
 
 ## Architecture
 
-![The React app and the desktop tracker call an API gateway, which forwards each request to one of 11 services. NATS JetStream carries events between services.](images/architecture.png)
+![The React app and the desktop tracker call an API gateway, which forwards each request to one of 12 services. NATS JetStream carries events between services.](images/architecture.png)
 
 - **One entrance.** The React app and the desktop tracker only talk to the API gateway. It checks the sign-in token and the person's role, limits the number of requests, and forwards the request to the right service.
-- **Separate data.** Nine services have their own MongoDB database. File Service uses file storage, and Self Service has no database because it brings together data from the others.
+- **Separate data.** Ten services have their own MongoDB database. File Service uses file storage, and Self Service has no database because it brings together data from the others.
 - **Events.** Services tell each other what happened through NATS JetStream, which keeps every event for 30 days.
 
 ## What each service does
@@ -44,7 +44,8 @@ The company and all the people in these pictures are invented sample data.
 | Payroll | Pay cycles, policies, payslips, reimbursements |
 | Self Service | What employees see and do for themselves |
 | Project | Workspaces, boards, cards, sprints, logged time |
-| Meeting | Meetings, action items, daily goals |
+| Face | Checks at check-in that it is the right person |
+| Meeting | Meetings, AI-written minutes, action items, daily goals |
 | Recruitment | Job posts, candidates, interviews, offers |
 | Tracking | Work sessions, activity and screenshots |
 | Notification | In-app and email notifications |
@@ -70,7 +71,18 @@ The back end has more than 2,000 automated tests. A separate system test starts 
 
 ## AI features
 
-The original version used the OpenAI API to summarize meetings and facial recognition for attendance. The rebuild does not include these yet. Its Meeting Service has a connection point for speech-to-text and AI-written minutes.
+**Face recognition check-in**
+
+- An employee agrees first, then registers their face. At check-in the camera asks for a few poses in a random order, so one printed photo is not enough.
+- Two OpenCV models do the work: YuNet finds the face and SFace compares it. They run inside the Face Service, so no photo goes to an outside company.
+- Only encrypted face measurements are stored, not the registration photos.
+- A failed check never blocks anyone from checking in. It is marked for a manager to review.
+
+**AI meeting minutes**
+
+- The host uploads an audio recording and confirms that everyone in the meeting agreed to it.
+- The recording is processed in the background through NATS JetStream. The OpenAI API turns it into a transcript, then into minutes with decisions, risks and action items.
+- Whatever the host wrote by hand is kept.
 
 ## Built with
 
@@ -80,6 +92,7 @@ The original version used the OpenAI API to summarize meetings and facial recogn
 | Services | NestJS, TypeScript, Node.js |
 | Data | MongoDB |
 | Events | NATS JetStream |
+| AI | OpenAI API, OpenCV models (YuNet, SFace) |
 | Desktop tracker | C# (Windows) |
 | Running it | Docker Compose |
 | Tests | Jest |
