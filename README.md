@@ -6,6 +6,26 @@ The first version was my final year project at the University of Central Punjab,
 
 > **Where is the code?** The code of the rebuild is private. This page explains how it works. The front end of the original version is public in [RTA](https://github.com/AleemAhmadShahid/RTA).
 
+## Screenshots
+
+The company and all the people in these pictures are invented sample data.
+
+**Project board**
+
+![A project board with cards in five lists: Backlog, To do, In progress, Review and Done](images/project-board.png)
+
+**Attendance**
+
+![Attendance dashboard with today's numbers, monthly and yearly reports and a leave summary](images/attendance.png)
+
+**Payroll**
+
+![Payroll dashboard with total salary by unit, employee structure and salary statistics](images/payroll.png)
+
+**Recruitment**
+
+![Recruitment dashboard with candidates for each job, job post deadlines and upcoming interviews](images/recruitment.png)
+
 ## Architecture
 
 ![The React app and the desktop tracker call an API gateway, which forwards each request to one of 11 services. NATS JetStream carries events between services.](images/architecture.png)
